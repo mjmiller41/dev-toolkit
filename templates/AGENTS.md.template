@@ -1,0 +1,31 @@
+# AGENTS.md
+
+> **Project:** <name> — <one-line description>.
+> **Core constraint:** <the one or two non-negotiable architectural facts an agent can't infer from the code>.
+
+## Toolchain
+
+| Intent | Command |
+|---|---|
+| Dev server | |
+| Build | |
+| Type check | |
+| Lint | |
+| Test | |
+
+## Judgment Boundaries
+
+### NEVER
+-
+
+### ASK
+-
+
+### ALWAYS
+- Run the workflow's `router` skill before starting new work.
+- Run the `critic` skill before shipping Standard/Heavy track changes.
+- Run the gate ladder (lint/type-check/test) before every commit.
+
+## Workflow
+
+This project uses the dev-toolkit workflow (`~/dev-toolkit`). Skills are symlinked at `.agents/skills/` — see `router`, `spec-engineer`, `critic`, `ship`.

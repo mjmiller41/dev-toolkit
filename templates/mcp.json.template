@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "asdlc-kb": {
+      "type": "http",
+      "url": "https://asdlc.io/mcp"
+    }
+  }
+}

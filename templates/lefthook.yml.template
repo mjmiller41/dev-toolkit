@@ -1,0 +1,14 @@
+# Gate ladder — cheapest first, so a bad change fails at the earliest rung.
+# Fill in the actual commands for this project's toolchain; keep the order.
+pre-commit:
+  commands:
+    1_secret-scan:
+      run: "true # e.g. gitleaks protect --staged"
+    2_format:
+      run: "true # e.g. biome format --write {staged_files}"
+    3_lint:
+      run: "true # e.g. pnpm lint"
+    4_types:
+      run: "true # e.g. pnpm check"
+    5_tests:
+      run: "true # e.g. pnpm test:run"
