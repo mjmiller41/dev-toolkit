@@ -1,11 +1,11 @@
 ---
 name: router
-description: Classify a new task by blast radius before starting work. Use this FIRST for any new task, feature, bugfix, or project — before writing a spec, before touching code. Triggers on "start", "new task", "route this", "what track", or the beginning of any session where the user describes work to be done.
+description: Classify a new task by blast radius before starting work, once this project is already wired to the dev-toolkit workflow (.agents/skills/router present — it is, since you're reading this). Use this FIRST for any new task, feature, bugfix, in an already-wired project — before writing a spec, before touching code. Triggers on "start", "new task", "route this", "what track", or the beginning of any session where the user describes work to be done. If this skill isn't showing up in an unwired project, use the global asdlc-init skill first — it wires the project and hands off back here.
 ---
 
 # Router
 
-The entry point of the workflow. Every task gets classified into a track before anything else happens. This determines how much process the rest of the workflow actually runs — most tasks don't need the full loop.
+The entry point of the *running* workflow, once a project has been wired to dev-toolkit (that's what makes this skill available at all — see `asdlc-init`, the global skill that does the wiring). Every task gets classified into a track before anything else happens. This determines how much process the rest of the workflow actually runs — most tasks don't need the full loop.
 
 ## Step 1 — Classify
 
