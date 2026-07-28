@@ -13,6 +13,10 @@ The final, irreversible step. Never run this before a human has seen the diff an
 - Do not run this if there is no diff (`git status` clean).
 - Confirm which branch you're on; this repo's convention is small, frequent commits on a feature branch, not directly on `main` unless the project's `AGENTS.md` says otherwise.
 
+Invocation is the go-ahead to run the gate ladder and prepare the commit — the preconditions above are
+correctness checks, not a request for permission. The actual human checkpoint happens at commit/push time
+via the `ship-gate` hook (an interactive confirmation showing the diff), not as a narrated question here.
+
 ## Step 1 — Run the gate ladder
 
 Pull the actual commands from this project's `AGENTS.md` Toolchain table or `lefthook.yml`, in this order (cheapest first, so a bad change fails fast and cheap):

@@ -7,6 +7,11 @@ description: Classify a new task by blast radius before starting work, once this
 
 The entry point of the *running* workflow, once a project has been wired to dev-toolkit (that's what makes this skill available at all — see `asdlc-init`, the global skill that does the wiring). Every task gets classified into a track before anything else happens. This determines how much process the rest of the workflow actually runs — most tasks don't need the full loop.
 
+Invocation is the go-ahead — being called (by name, by the picker, or by description match) means the
+human wants the task on the table routed now, not a plan for routing summarized back to them. Classify
+and announce the track in this same turn. The only designed pause is the Frame step in Standard/Heavy
+track below — that exists to confirm intent in one sentence, not to re-ask permission to start.
+
 ## Step 1 — Classify
 
 Ask: what is the blast radius of this change?
