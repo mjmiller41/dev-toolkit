@@ -33,8 +33,9 @@ Before reading the diff:
 
 Check the diff against, in order:
 1. **Spec conformance** — does every Gherkin scenario in the spec have a corresponding passing test? Does the diff implement exactly the delta the PBI describes, or has scope crept?
-2. **Constitution conformance** — does the diff violate any NEVER rule in `AGENTS.md`? Does it add a dependency, framework, or pattern the project explicitly forbids?
-3. **Silent gaps** — anything the spec implies but doesn't explicitly test (e.g. an error path with no scenario)? Note these as gaps, not failures, unless they're clear regressions.
+2. **Test-first discipline** — tests should read as specifications of required behavior, not confirmations of whatever the implementation happens to do (watch for tautological assertions, or tests that only cover the happy path the code already takes). If the diff is a single squashed commit, you can't observe red-before-green directly — note this as a process gap rather than asserting it happened, unless a test's assertions clearly mirror implementation quirks rather than spec scenarios.
+3. **Constitution conformance** — does the diff violate any NEVER rule in `AGENTS.md`? Does it add a dependency, framework, or pattern the project explicitly forbids?
+4. **Silent gaps** — anything the spec implies but doesn't explicitly test (e.g. an error path with no scenario)? Note these as gaps, not failures, unless they're clear regressions.
 
 ## Step 4 — Verdict
 

@@ -29,6 +29,10 @@ ln -s "$TOOLKIT_DIR/skills" .agents/skills 2>/dev/null || {
   ln -s "$TOOLKIT_DIR/skills" .agents/skills
 }
 
+# Ship-gate extension stays in the toolkit too — symlinked in, same reasoning as skills.
+mkdir -p .pi/extensions
+ln -s "$TOOLKIT_DIR/extensions/ship-gate.ts" .pi/extensions/ship-gate.ts
+
 # Templates ARE copied — they're meant to be edited per-project.
 sed "s/<name>/$NAME/" "$TOOLKIT_DIR/templates/AGENTS.md.template" > AGENTS.md
 ln -s AGENTS.md CLAUDE.md
@@ -61,6 +65,7 @@ Project scaffolded at $PROJECT_DIR
   lefthook.yml        — fill in the actual gate commands once the toolchain exists; run 'lefthook install' after.
   .mcp.json           — already points at https://asdlc.io/mcp
   .agents/skills/     — symlinked to $TOOLKIT_DIR/skills (router, spec-engineer, critic, ship)
+  .pi/extensions/     — symlinked ship-gate.ts: blocks git commit/push until you confirm the diff
 
 To start the workflow:
   cd $PROJECT_DIR
