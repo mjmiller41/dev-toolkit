@@ -38,3 +38,7 @@ Every spec has two parts:
 ## Step 4 — Hand off
 
 Once the spec is written or updated, the next artifact is a PBI pointing at it (see the `router` skill, Standard track Step 3) — the spec defines the state, the PBI defines the delta for this cycle only. Do not embed implementation-cycle scope inside the spec itself.
+
+Stop once the spec and PBI are written. `router`'s Standard/Heavy track Step 3 requires explicit human
+approval of both before Build starts — don't continue into implementation yourself, and don't assume
+approval because nothing pushed back.
