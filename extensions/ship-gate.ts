@@ -12,7 +12,25 @@ import { execSync } from "node:child_process";
 const COMMIT_RE = /\bgit\s+commit\b/;
 const PUSH_RE = /\bgit\s+push\b/;
 
+function isInsideGitRepo(cwd: string): boolean {
+  try {
+    execSync("git rev-parse --is-inside-work-tree", { cwd, stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function safeDiff(cwd: string): string {
+  // This hook fires before the bash command it's gating actually runs, so a
+  // chained `git init && ... && git commit` (the toolkit's own bootstrap
+  // commit) hits this with no repo at cwd yet. Outside any repo, `git diff
+  // --cached` doesn't fail cleanly — git falls back to its --no-index two-path
+  // parser, which rejects --cached with a wall of usage text instead of a
+  // normal error. Check first and skip straight to a clear message.
+  if (!isInsideGitRepo(cwd)) {
+    return "(no git repository here yet — this commit will create one; nothing to diff against)";
+  }
   try {
     const staged = execSync("git diff --cached", { cwd, encoding: "utf8", maxBuffer: 1024 * 1024 });
     if (staged.trim()) return staged;
