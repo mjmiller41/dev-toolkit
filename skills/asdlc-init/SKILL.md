@@ -17,6 +17,14 @@ once this hands off to it.
 Being invoked — by name, by the skill picker, or by description match — is itself the human's request to
 bootstrap. Begin at Step 0 in this same turn. Do not respond with a summary of what you're about to do and
 wait for a second go-ahead; that just re-asks a question the human already answered by invoking this skill.
+
+This applies even if the turn that triggered this skill contains no other text from the human — e.g. only
+system/session context, or a bare skill selection with nothing typed alongside it. An empty-looking turn is
+not evidence there's no task: this skill only loads when the project is unwired and something (name, picker,
+or description match) decided it was relevant, and that decision already is the task. Do not respond by
+asking "what would you like me to do" or listing bootstrapping as one option among several — begin at Step 0
+immediately, with no further input needed, exactly as if the human had typed "wire this project."
+
 The only points where you stop and ask are called out explicitly below (Step 1: toolkit location unknown;
 Step 2: `.agents/skills` exists but isn't this symlink) — nowhere else.
 
