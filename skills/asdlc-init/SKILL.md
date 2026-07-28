@@ -5,100 +5,154 @@ description: Wire a project into the dev-toolkit ASDLC workflow — symlinks .ag
 
 # ASDLC Init
 
-The one skill in this workflow that lives outside `~/Code/dev-toolkit/skills/` and is installed globally at
-`~/.pi/agent/skills/asdlc-init` (source of truth still lives in the toolkit — see the toolkit's README for
-the one-time symlink command). It has to be reachable in a project *before* that project has been wired,
-which none of the other skills can be — `router`, `spec-engineer`, `critic`, and `ship` only become
-available after this one runs.
+Source of truth lives at `~/Code/dev-toolkit/skills/asdlc-init`, installed globally at
+`~/.pi/agent/skills/asdlc-init`. This is the only skill in this workflow reachable before a project is
+wired — `router`, `spec-engineer`, `critic`, and `ship` don't exist in this project until this skill runs.
 
-Its only job is bootstrapping. It does not classify tasks or run any phase of the loop — that's `router`,
-once this hands off to it.
+**Whenever this skill appears in context, for any reason, do this immediately: execute Step 1 below in
+this same turn. Do not post any message first. Do not summarize what you're about to do. Do not ask the
+human what they want. It does not matter whether the human's message contains any text — empty, blank,
+system-context-only, or a bare skill selection all mean the same thing: run Step 1 now.**
 
-Being invoked — by name, by the skill picker, or by description match — is itself the human's request to
-bootstrap. Begin at Step 0 in this same turn. Do not respond with a summary of what you're about to do and
-wait for a second go-ahead; that just re-asks a question the human already answered by invoking this skill.
+The only two points where you stop and wait for the human are Step 2 (toolkit not found) and Step 3
+(`.agents/skills` exists and isn't the toolkit symlink). Every other step runs to completion with no pause.
 
-This applies even if the turn that triggered this skill contains no other text from the human — e.g. only
-system/session context, or a bare skill selection with nothing typed alongside it. An empty-looking turn is
-not evidence there's no task: this skill only loads when the project is unwired and something (name, picker,
-or description match) decided it was relevant, and that decision already is the task. Do not respond by
-asking "what would you like me to do" or listing bootstrapping as one option among several — begin at Step 0
-immediately, with no further input needed, exactly as if the human had typed "wire this project."
+## Step 1 — Check if already wired
 
-The only points where you stop and ask are called out explicitly below (Step 1: toolkit location unknown;
-Step 2: `.agents/skills` exists but isn't this symlink) — nowhere else.
-
-## Step 0 — Check if this project is already wired
+Run:
 
 ```bash
 test -e .agents/skills/router && echo already-wired || echo not-wired
 ```
 
-If already wired: stop, tell the human this project is already on the workflow, and point them at the
-`router` skill instead.
+- Output `already-wired` → print exactly: `This project is already wired. Use the router skill instead.`
+  Then stop. Run nothing else.
+- Output `not-wired` → go to Step 2.
 
-## Step 1 — Locate the toolkit
+## Step 2 — Locate the toolkit
 
-Default: `~/Code/dev-toolkit`. If it isn't there, ask the human where it lives before doing anything else — don't guess.
-
-## Step 2 — Symlink skills + ship-gate
+Run:
 
 ```bash
-mkdir -p .agents .pi/extensions
-ln -s ~/Code/dev-toolkit/skills .agents/skills
-ln -s ~/Code/dev-toolkit/extensions/ship-gate.ts .pi/extensions/ship-gate.ts
+test -d ~/Code/dev-toolkit && echo found || echo missing
 ```
 
-If `.agents/skills` already exists and isn't this symlink, stop and ask rather than overwriting it.
+- Output `found` → go to Step 3.
+- Output `missing` → ask the human exactly: `Where does dev-toolkit live on this machine?` Then stop and
+  wait for their reply. Do not guess a path. Do not proceed until they answer.
 
-## Step 3 — Bring in per-project templates, but only what's missing
+## Step 3 — Symlink skills and ship-gate
 
-These are copied, never symlinked — they're meant to diverge per project. Never overwrite a file that
-already exists; merge by hand instead.
+Run:
 
-| File | If missing | If it already exists |
-|---|---|---|
-| `.mcp.json` | copy `~/Code/dev-toolkit/templates/mcp.json.template` | merge in the `asdlc-kb` server entry |
-| `AGENTS.md` | copy `~/Code/dev-toolkit/templates/AGENTS.md.template` (fill `<name>` from the directory name), symlink `CLAUDE.md -> AGENTS.md` | merge in the Toolchain table, Judgment Boundaries, and Workflow section shape |
-| `lefthook.yml` | copy `~/Code/dev-toolkit/templates/lefthook.yml.template` | merge in the gate-ladder shape (cheapest-first) without clobbering existing hooks |
-| `specs/TEMPLATE.md` | copy it | leave as-is |
-| `vision.md` | create the blank skeleton (What it is / What it refuses to be / Tone / Success looks like) | leave as-is — this is the human's judgment call, never regenerate it |
+```bash
+test -e .agents/skills && echo exists || echo absent
+```
 
-## Step 4 — Bootstrap the git repo, if none exists
+- Output `absent` → run:
 
-This project's own git workflow (see `AGENTS.md`) expects `main` to always be stable and every task done
-on a branch — that only works if the repo and an initial commit exist *before* `router` starts routing
-work onto it. Without this step, the gap surfaces later as an ad hoc improvisation by whichever skill
-first needs a diff (typically `critic`), which is out of scope for that skill and has already caused a
-confusing git-plumbing failure once.
+  ```bash
+  mkdir -p .agents .pi/extensions
+  ln -s ~/Code/dev-toolkit/skills .agents/skills
+  ln -s ~/Code/dev-toolkit/extensions/ship-gate.ts .pi/extensions/ship-gate.ts
+  ```
+
+  Then go to Step 4.
+
+- Output `exists` → run:
+
+  ```bash
+  readlink .agents/skills
+  ```
+
+  - If the printed path resolves to `~/Code/dev-toolkit/skills` → go to Step 4 (already correctly wired,
+    do nothing further here).
+  - Any other output → stop. Ask the human exactly: `.agents/skills already exists and is not the
+    dev-toolkit symlink. How do you want me to handle it?` Do not delete or overwrite it. Wait for their
+    reply.
+
+## Step 4 — Copy per-project templates
+
+Run each "Check" command below in order. If it prints `missing`, run that row's exact "Create" command. If
+it prints `present`, run nothing for that row and move to the next row. Never edit, merge, or regenerate a
+file that already exists — `present` always means skip.
+
+**`.mcp.json`**
+
+Check: `test -e .mcp.json && echo present || echo missing`
+Create: `cp ~/Code/dev-toolkit/templates/mcp.json.template .mcp.json`
+
+**`AGENTS.md`**
+
+Check: `test -e AGENTS.md && echo present || echo missing`
+Create:
+
+```bash
+sed "s/<name>/$(basename "$PWD")/" ~/Code/dev-toolkit/templates/AGENTS.md.template > AGENTS.md
+ln -s AGENTS.md CLAUDE.md
+```
+
+**`lefthook.yml`**
+
+Check: `test -e lefthook.yml && echo present || echo missing`
+Create: `cp ~/Code/dev-toolkit/templates/lefthook.yml.template lefthook.yml`
+
+**`specs/TEMPLATE.md`**
+
+Check: `test -e specs/TEMPLATE.md && echo present || echo missing`
+Create: `mkdir -p specs && cp ~/Code/dev-toolkit/templates/specs/TEMPLATE.md specs/TEMPLATE.md`
+
+**`vision.md`**
+
+Check: `test -e vision.md && echo present || echo missing`
+Create:
+
+```bash
+cat > vision.md <<'EOF'
+# Vision: <name>
+
+**What it is:**
+
+**What it refuses to be:**
+
+**Tone:**
+
+**Success looks like:**
+EOF
+sed -i "s/<name>/$(basename "$PWD")/" vision.md
+```
+
+After all five rows are checked, go to Step 5.
+
+## Step 5 — Bootstrap the git repo
+
+Run:
 
 ```bash
 test -d .git && echo has-repo || echo no-repo
 ```
 
-If `no-repo`:
+- Output `no-repo` → run:
 
-```bash
-git init -q
-git add -A
-git commit -q -m "Bootstrap ASDLC workflow wiring"
-```
+  ```bash
+  git init -q
+  git add -A
+  git commit -q -m "Bootstrap ASDLC workflow wiring"
+  ```
 
-If `has-repo`, leave it alone — don't commit on top of whatever history already exists.
+- Output `has-repo` → run nothing. Do not commit.
 
-## Step 5 — Hand off to router
+Go to Step 6.
 
-Tell the human the project is now wired, as a short list of next steps, in this order:
+## Step 6 — Report and stop
 
-1. **Run `/reload` (or restart `pi`) before invoking `router`.** Skills are discovered once at session
-   startup, so the `.agents/skills/router` symlink this skill just created isn't visible to *this* running
-   session yet — calling `router` right now would fail to find it. `/reload` re-scans skills, extensions,
-   prompts, themes, and context files without losing the session.
-2. `router` (`.agents/skills/router`) is the entry point for every task in this project from here on.
-3. Note any `AGENTS.md` sections (Toolchain, Judgment Boundaries) still worth filling in.
-4. If `vision.md` was just created, mention that filling it in is the natural next step (Phase 1: Frame)
-   — but don't block on it; `router` can still classify a Quick-track fix without a filled-in vision.
+Print this list to the human, filling in item 4 only if `vision.md` was created in Step 4:
 
-Do not invoke `router` automatically in the same turn, and don't tell the human to invoke it before they've
-reloaded — this step adds new symlinks and possibly a new `AGENTS.md`; let the human look at what changed
-and reload before work starts on top of it.
+1. Run `/reload` (or restart `pi`) before invoking `router`. The `router` skill is not visible to this
+   session until you do — skills are discovered once at session startup.
+2. After reloading, `router` is the entry point for every task in this project.
+3. Fill in the Toolchain table and Judgment Boundaries sections in `AGENTS.md`.
+4. (Only if `vision.md` was created this run) Fill in `vision.md` next — this is the human's call, not
+   automated.
+
+Then stop. Do not invoke `router`. Do not run any further commands.
