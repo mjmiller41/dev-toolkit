@@ -3,16 +3,17 @@
 Reusable ASDLC workflow: router → frame → design → plan/spec → build → review → ship → learn.
 Distilled from `asdlc.io`'s knowledge base and the Director's Loop pattern.
 
-Skills stay **in this toolkit**, not in `~/.pi/agent/skills` (global). Each project
-symlinks `.agents/skills/` back here, so there's one source of truth and edits
-propagate to every project instantly.
+Skills stay **in this toolkit**, not in `~/.pi/agent/skills` (global) — with one exception
+(`asdlc-init`, see below). Each project symlinks `.agents/skills/` back here, so there's one
+source of truth and edits propagate to every project instantly.
 
 ## Structure
 
 ```
 dev-toolkit/
-  skills/            # the 4 workflow skills — edit these, all projects see the update
-    router/          # Phase 0 — classify blast radius (Quick/Standard/Heavy), entry point
+  skills/
+    asdlc-init/      # global entry point — symlinked once to ~/.pi/agent/skills, wires a project to this workflow
+    router/          # Phase 0 — classify blast radius (Quick/Standard/Heavy), the in-project entry point once wired
     spec-engineer/    # Phase 3 — create/reverse/update specs/<domain>/spec.md
     critic/           # Phase 5 — adversarial review, PASS/PASS WITH NOTES/FAIL
     ship/             # Phase 6 — gate ladder + atomic commit + push
@@ -25,6 +26,15 @@ dev-toolkit/
     new-project.sh   # scaffold a new project wired to this workflow
 ```
 
+## One-time setup
+
+`asdlc-init` has to be reachable *before* a project is wired, so unlike every other skill here it's
+symlinked globally instead of per-project. Do this once per machine:
+
+```bash
+ln -s ~/dev-toolkit/skills/asdlc-init ~/.pi/agent/skills/asdlc-init
+```
+
 ## Start a new project
 
 ```bash
@@ -34,6 +44,9 @@ pi
 > /skill:router
 ```
 
+`new-project.sh` wires the project at creation time (skills symlink, ship-gate extension, templates), so
+`router` is available immediately — no need to invoke `asdlc-init` here.
+
 `/skill:router` (or just describing the task — the skill's `description` frontmatter
 is written to auto-match on session start) is the trigger for the whole workflow.
 Everything downstream — spec-engineer, critic, ship — is invoked by the router
@@ -42,13 +55,16 @@ skill itself as the work progresses through phases.
 ## Wire an existing project instead
 
 ```bash
-mkdir -p .agents
-ln -s ~/dev-toolkit/skills .agents/skills
-cp ~/dev-toolkit/templates/mcp.json.template .mcp.json
-# then manually add the Workflow section from templates/AGENTS.md.template
-# to your existing AGENTS.md/CLAUDE.md, and the gate ladder shape from
-# templates/lefthook.yml.template to your existing lefthook.yml.
+cd ~/Code/my-existing-app
+pi
+> use the asdlc-init skill
 ```
+
+(or just describe the task — `asdlc-init`'s `description` frontmatter is written to auto-match whenever
+`.agents/skills/router` isn't present yet). It symlinks `.agents/skills` and `.pi/extensions/ship-gate.ts`
+back to this toolkit, and copies in `AGENTS.md`, `lefthook.yml`, `.mcp.json`, `specs/TEMPLATE.md`, and a
+blank `vision.md` for anything not already present — merging into existing files rather than overwriting
+them. Once it's done, `router` is available and becomes Phase 0 of every task from here on.
 
 ## What's global vs. per-project
 

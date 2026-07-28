@@ -1,0 +1,61 @@
+---
+name: asdlc-init
+description: Wire a project into the dev-toolkit ASDLC workflow — symlinks .agents/skills and .pi/extensions/ship-gate.ts back to ~/dev-toolkit, and copies in AGENTS.md/lefthook.yml/mcp.json/vision.md templates for whatever's missing. Use FIRST, before router, in any project where `.agents/skills/router` does not yet exist — e.g. "start the ASDLC workflow here", "wire this project", "init asdlc". If `.agents/skills/router` already exists, this project is already wired — use the router skill instead, not this one.
+---
+
+# ASDLC Init
+
+The one skill in this workflow that lives outside `~/dev-toolkit/skills/` and is installed globally at
+`~/.pi/agent/skills/asdlc-init` (source of truth still lives in the toolkit — see the toolkit's README for
+the one-time symlink command). It has to be reachable in a project *before* that project has been wired,
+which none of the other skills can be — `router`, `spec-engineer`, `critic`, and `ship` only become
+available after this one runs.
+
+Its only job is bootstrapping. It does not classify tasks or run any phase of the loop — that's `router`,
+once this hands off to it.
+
+## Step 0 — Check if this project is already wired
+
+```bash
+test -e .agents/skills/router && echo already-wired || echo not-wired
+```
+
+If already wired: stop, tell the human this project is already on the workflow, and point them at the
+`router` skill instead.
+
+## Step 1 — Locate the toolkit
+
+Default: `~/dev-toolkit`. If it isn't there, ask the human where it lives before doing anything else — don't guess.
+
+## Step 2 — Symlink skills + ship-gate
+
+```bash
+mkdir -p .agents .pi/extensions
+ln -s ~/dev-toolkit/skills .agents/skills
+ln -s ~/dev-toolkit/extensions/ship-gate.ts .pi/extensions/ship-gate.ts
+```
+
+If `.agents/skills` already exists and isn't this symlink, stop and ask rather than overwriting it.
+
+## Step 3 — Bring in per-project templates, but only what's missing
+
+These are copied, never symlinked — they're meant to diverge per project. Never overwrite a file that
+already exists; merge by hand instead.
+
+| File | If missing | If it already exists |
+|---|---|---|
+| `.mcp.json` | copy `~/dev-toolkit/templates/mcp.json.template` | merge in the `asdlc-kb` server entry |
+| `AGENTS.md` | copy `~/dev-toolkit/templates/AGENTS.md.template` (fill `<name>` from the directory name), symlink `CLAUDE.md -> AGENTS.md` | merge in the Toolchain table, Judgment Boundaries, and Workflow section shape |
+| `lefthook.yml` | copy `~/dev-toolkit/templates/lefthook.yml.template` | merge in the gate-ladder shape (cheapest-first) without clobbering existing hooks |
+| `specs/TEMPLATE.md` | copy it | leave as-is |
+| `vision.md` | create the blank skeleton (What it is / What it refuses to be / Tone / Success looks like) | leave as-is — this is the human's judgment call, never regenerate it |
+
+## Step 4 — Hand off to router
+
+Tell the human the project is now wired and that `router` (now at `.agents/skills/router`) is the entry
+point for every task from here on. If `vision.md` was just created, mention that filling it in is the
+natural next step (Phase 1: Frame) — but don't block on it; `router` can still classify a Quick-track fix
+without a filled-in vision.
+
+Do not invoke `router` automatically in the same turn. This step adds new symlinks and possibly a new
+`AGENTS.md` — let the human look at what changed before work starts on top of it.
