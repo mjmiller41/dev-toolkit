@@ -66,6 +66,16 @@ back to this toolkit, and copies in `AGENTS.md`, `lefthook.yml`, `.mcp.json`, `s
 blank `vision.md` for anything not already present — merging into existing files rather than overwriting
 them. Once it's done, `router` is available and becomes Phase 0 of every task from here on.
 
+## Design convention: invocation is consent
+
+Every skill in this toolkit assumes that being invoked — by name, by the skill picker, or by
+description match — is itself the human's go-ahead to act, not context to summarize back as a question.
+A skill should never respond to being called with "here's what I'm about to do, should I proceed?" unless
+it is specifically designed to gather more information first (e.g. router's Frame step, or asking for an
+unknown toolkit path in `asdlc-init`) — those are deliberate, narrow pauses, not a blanket habit. If you
+add a skill to this toolkit, state this explicitly in its body; it doesn't happen by default, and without
+it models tend to fall back to asking for a second confirmation out of general caution.
+
 ## What's global vs. per-project
 
 | Stays in this toolkit (shared) | Copied fresh (per-project) |

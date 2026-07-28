@@ -7,6 +7,9 @@ description: Create, reverse-engineer, or update a living feature spec at specs/
 
 Specs are spec-anchored, not spec-first: they persist across the feature's whole lifespan and get refined every cycle, not written once and discarded. Code remains the source of truth for runtime logic — the spec is never generated code, and generated code is never treated as the spec.
 
+Invocation is the go-ahead — once you've picked a mode below, start writing in this same turn. Don't
+summarize the plan and ask whether you should draft the spec now before doing it.
+
 ## Determine the mode
 
 1. **Create** — new feature, no spec exists yet.
