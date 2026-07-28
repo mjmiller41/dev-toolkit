@@ -32,13 +32,13 @@ dev-toolkit/
 symlinked globally instead of per-project. Do this once per machine:
 
 ```bash
-ln -s ~/dev-toolkit/skills/asdlc-init ~/.pi/agent/skills/asdlc-init
+ln -s ~/Code/dev-toolkit/skills/asdlc-init ~/.pi/agent/skills/asdlc-init
 ```
 
 ## Start a new project
 
 ```bash
-~/dev-toolkit/bin/new-project.sh ~/Code/my-new-app
+~/Code/dev-toolkit/bin/new-project.sh ~/Code/my-new-app
 cd ~/Code/my-new-app
 pi
 > /skill:router
