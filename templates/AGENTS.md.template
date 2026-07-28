@@ -28,4 +28,4 @@
 
 ## Workflow
 
-This project uses the dev-toolkit workflow (`~/dev-toolkit`). Skills are symlinked at `.agents/skills/` — see `router`, `spec-engineer`, `critic`, `ship`.
+This project uses the dev-toolkit workflow (`~/Code/dev-toolkit`). Skills are symlinked at `.agents/skills/` — see `router`, `spec-engineer`, `critic`, `ship`.

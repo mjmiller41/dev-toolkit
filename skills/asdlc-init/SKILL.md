@@ -1,11 +1,11 @@
 ---
 name: asdlc-init
-description: Wire a project into the dev-toolkit ASDLC workflow — symlinks .agents/skills and .pi/extensions/ship-gate.ts back to ~/dev-toolkit, and copies in AGENTS.md/lefthook.yml/mcp.json/vision.md templates for whatever's missing. Use FIRST, before router, in any project where `.agents/skills/router` does not yet exist — e.g. "start the ASDLC workflow here", "wire this project", "init asdlc". If `.agents/skills/router` already exists, this project is already wired — use the router skill instead, not this one.
+description: Wire a project into the dev-toolkit ASDLC workflow — symlinks .agents/skills and .pi/extensions/ship-gate.ts back to ~/Code/dev-toolkit, and copies in AGENTS.md/lefthook.yml/mcp.json/vision.md templates for whatever's missing. Use FIRST, before router, in any project where `.agents/skills/router` does not yet exist — e.g. "start the ASDLC workflow here", "wire this project", "init asdlc". If `.agents/skills/router` already exists, this project is already wired — use the router skill instead, not this one.
 ---
 
 # ASDLC Init
 
-The one skill in this workflow that lives outside `~/dev-toolkit/skills/` and is installed globally at
+The one skill in this workflow that lives outside `~/Code/dev-toolkit/skills/` and is installed globally at
 `~/.pi/agent/skills/asdlc-init` (source of truth still lives in the toolkit — see the toolkit's README for
 the one-time symlink command). It has to be reachable in a project *before* that project has been wired,
 which none of the other skills can be — `router`, `spec-engineer`, `critic`, and `ship` only become
@@ -31,14 +31,14 @@ If already wired: stop, tell the human this project is already on the workflow, 
 
 ## Step 1 — Locate the toolkit
 
-Default: `~/dev-toolkit`. If it isn't there, ask the human where it lives before doing anything else — don't guess.
+Default: `~/Code/dev-toolkit`. If it isn't there, ask the human where it lives before doing anything else — don't guess.
 
 ## Step 2 — Symlink skills + ship-gate
 
 ```bash
 mkdir -p .agents .pi/extensions
-ln -s ~/dev-toolkit/skills .agents/skills
-ln -s ~/dev-toolkit/extensions/ship-gate.ts .pi/extensions/ship-gate.ts
+ln -s ~/Code/dev-toolkit/skills .agents/skills
+ln -s ~/Code/dev-toolkit/extensions/ship-gate.ts .pi/extensions/ship-gate.ts
 ```
 
 If `.agents/skills` already exists and isn't this symlink, stop and ask rather than overwriting it.
@@ -50,9 +50,9 @@ already exists; merge by hand instead.
 
 | File | If missing | If it already exists |
 |---|---|---|
-| `.mcp.json` | copy `~/dev-toolkit/templates/mcp.json.template` | merge in the `asdlc-kb` server entry |
-| `AGENTS.md` | copy `~/dev-toolkit/templates/AGENTS.md.template` (fill `<name>` from the directory name), symlink `CLAUDE.md -> AGENTS.md` | merge in the Toolchain table, Judgment Boundaries, and Workflow section shape |
-| `lefthook.yml` | copy `~/dev-toolkit/templates/lefthook.yml.template` | merge in the gate-ladder shape (cheapest-first) without clobbering existing hooks |
+| `.mcp.json` | copy `~/Code/dev-toolkit/templates/mcp.json.template` | merge in the `asdlc-kb` server entry |
+| `AGENTS.md` | copy `~/Code/dev-toolkit/templates/AGENTS.md.template` (fill `<name>` from the directory name), symlink `CLAUDE.md -> AGENTS.md` | merge in the Toolchain table, Judgment Boundaries, and Workflow section shape |
+| `lefthook.yml` | copy `~/Code/dev-toolkit/templates/lefthook.yml.template` | merge in the gate-ladder shape (cheapest-first) without clobbering existing hooks |
 | `specs/TEMPLATE.md` | copy it | leave as-is |
 | `vision.md` | create the blank skeleton (What it is / What it refuses to be / Tone / Success looks like) | leave as-is — this is the human's judgment call, never regenerate it |
 
