@@ -14,6 +14,12 @@ available after this one runs.
 Its only job is bootstrapping. It does not classify tasks or run any phase of the loop — that's `router`,
 once this hands off to it.
 
+Being invoked — by name, by the skill picker, or by description match — is itself the human's request to
+bootstrap. Begin at Step 0 in this same turn. Do not respond with a summary of what you're about to do and
+wait for a second go-ahead; that just re-asks a question the human already answered by invoking this skill.
+The only points where you stop and ask are called out explicitly below (Step 1: toolkit location unknown;
+Step 2: `.agents/skills` exists but isn't this symlink) — nowhere else.
+
 ## Step 0 — Check if this project is already wired
 
 ```bash
