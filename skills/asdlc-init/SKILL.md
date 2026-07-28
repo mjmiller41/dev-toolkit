@@ -1,6 +1,6 @@
 ---
 name: asdlc-init
-description: Wire a project into the dev-toolkit ASDLC workflow — symlinks .agents/skills and .pi/extensions/ship-gate.ts back to ~/Code/dev-toolkit, and copies in AGENTS.md/lefthook.yml/mcp.json/vision.md templates for whatever's missing. Use FIRST, before router, in any project where `.agents/skills/router` does not yet exist — e.g. "start the ASDLC workflow here", "wire this project", "init asdlc". If `.agents/skills/router` already exists, this project is already wired — use the router skill instead, not this one.
+description: Wire a project into the dev-toolkit ASDLC workflow — symlinks .agents/skills and .pi/extensions/ship-gate.ts back to ~/Code/dev-toolkit, copies in AGENTS.md/lefthook.yml/mcp.json/vision.md templates for whatever's missing, and initializes the git repo with a bootstrap commit if none exists yet. Use FIRST, before router, in any project where `.agents/skills/router` does not yet exist — e.g. "start the ASDLC workflow here", "wire this project", "init asdlc". If `.agents/skills/router` already exists, this project is already wired — use the router skill instead, not this one.
 ---
 
 # ASDLC Init
@@ -56,7 +56,29 @@ already exists; merge by hand instead.
 | `specs/TEMPLATE.md` | copy it | leave as-is |
 | `vision.md` | create the blank skeleton (What it is / What it refuses to be / Tone / Success looks like) | leave as-is — this is the human's judgment call, never regenerate it |
 
-## Step 4 — Hand off to router
+## Step 4 — Bootstrap the git repo, if none exists
+
+This project's own git workflow (see `AGENTS.md`) expects `main` to always be stable and every task done
+on a branch — that only works if the repo and an initial commit exist *before* `router` starts routing
+work onto it. Without this step, the gap surfaces later as an ad hoc improvisation by whichever skill
+first needs a diff (typically `critic`), which is out of scope for that skill and has already caused a
+confusing git-plumbing failure once.
+
+```bash
+test -d .git && echo has-repo || echo no-repo
+```
+
+If `no-repo`:
+
+```bash
+git init -q
+git add -A
+git commit -q -m "Bootstrap ASDLC workflow wiring"
+```
+
+If `has-repo`, leave it alone — don't commit on top of whatever history already exists.
+
+## Step 5 — Hand off to router
 
 Tell the human the project is now wired, as a short list of next steps, in this order:
 
