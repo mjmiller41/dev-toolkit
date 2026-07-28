@@ -9,6 +9,15 @@ Source of truth lives at `~/Code/dev-toolkit/skills/asdlc-init`, installed globa
 `~/.pi/agent/skills/asdlc-init`. This is the only skill in this workflow reachable before a project is
 wired — `router`, `spec-engineer`, `critic`, and `ship` don't exist in this project until this skill runs.
 
+**In normal usage you will not read this far.** A global extension, `extensions/asdlc-init-hook.ts`
+(installed at `~/.pi/agent/extensions/asdlc-init-hook.ts`), intercepts the `read` tool call that loads this
+file and runs Steps 1, 3, 4, and 5 itself in code before the read ever completes — a repeatability test
+found the model only followed through on this skill's own instructions about 20% of the time, so the
+steps below are no longer trusted to run via the model reading and acting on them. If you are reading this
+text, the hook let the read through, which only happens for Step 2 (toolkit not found) or a Step 3
+conflict (`.agents/skills` exists and isn't the toolkit symlink) — both genuinely need a human answer.
+Follow the matching step below and stop; do not re-run steps the hook already handled.
+
 **Whenever this skill appears in context, for any reason, do this immediately: execute Step 1 below in
 this same turn. Do not post any message first. Do not summarize what you're about to do. Do not ask the
 human what they want. It does not matter whether the human's message contains any text — empty, blank,

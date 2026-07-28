@@ -17,6 +17,9 @@ dev-toolkit/
     spec-engineer/    # Phase 3 — create/reverse/update specs/<domain>/spec.md
     critic/           # Phase 5 — adversarial review, PASS/PASS WITH NOTES/FAIL
     ship/             # Phase 6 — gate ladder + atomic commit + push
+  extensions/
+    ship-gate.ts          # symlinked per-project — blocks commit/push until a human confirms the diff
+    asdlc-init-hook.ts    # global entry point — symlinked once to ~/.pi/agent/extensions, runs asdlc-init's steps deterministically
   templates/         # copied (not symlinked) into new projects — meant to be edited per-project
     AGENTS.md.template
     specs/TEMPLATE.md
@@ -33,7 +36,14 @@ symlinked globally instead of per-project. Do this once per machine:
 
 ```bash
 ln -s ~/Code/dev-toolkit/skills/asdlc-init ~/.pi/agent/skills/asdlc-init
+ln -s ~/Code/dev-toolkit/extensions/asdlc-init-hook.ts ~/.pi/agent/extensions/asdlc-init-hook.ts
 ```
+
+`asdlc-init-hook.ts` exists because a 10-trial repeatability test found the model only actually ran
+`asdlc-init`'s steps ~20% of the time when triggered by session-start context alone — it would read the
+skill file, then talk itself out of acting on it. The hook intercepts the `read` tool call that loads
+`asdlc-init/SKILL.md` and runs the wiring itself in code, so there's nothing left for the model to decide.
+See the comment at the top of `extensions/asdlc-init-hook.ts` for details.
 
 ## Start a new project
 
@@ -61,10 +71,12 @@ pi
 ```
 
 (or just describe the task — `asdlc-init`'s `description` frontmatter is written to auto-match whenever
-`.agents/skills/router` isn't present yet). It symlinks `.agents/skills` and `.pi/extensions/ship-gate.ts`
-back to this toolkit, and copies in `AGENTS.md`, `lefthook.yml`, `.mcp.json`, `specs/TEMPLATE.md`, and a
-blank `vision.md` for anything not already present — merging into existing files rather than overwriting
-them. Once it's done, `router` is available and becomes Phase 0 of every task from here on.
+`.agents/skills/router` isn't present yet, and in practice `asdlc-init-hook.ts` runs the wiring the moment
+the skill file is read, before the model has to act on it at all). It symlinks `.agents/skills` and
+`.pi/extensions/ship-gate.ts` back to this toolkit, and copies in `AGENTS.md`, `lefthook.yml`, `.mcp.json`,
+`specs/TEMPLATE.md`, and a blank `vision.md` for anything not already present — existing files are always
+left untouched, never merged or overwritten. Once it's done, `router` is available and becomes Phase 0 of
+every task from here on.
 
 ## Design convention: invocation is consent
 
