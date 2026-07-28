@@ -88,6 +88,21 @@ unknown toolkit path in `asdlc-init`) — those are deliberate, narrow pauses, n
 add a skill to this toolkit, state this explicitly in its body; it doesn't happen by default, and without
 it models tend to fall back to asking for a second confirmation out of general caution.
 
+## Design convention: command-only for mechanical steps, prose only for judgment
+
+Any step that is purely mechanical — a fixed sequence with exactly one correct action, no real decision to
+make — is written as a literal runnable command, not prose describing what to do. If several mechanical
+steps chain together, the sequence lives in a script file next to `SKILL.md` and the skill invokes that one
+script, instead of spelling out each step in prose. Prose is reserved for steps that need genuine judgment
+(classifying a task, writing a spec, an adversarial review, authoring a commit message).
+
+`asdlc-init` is the reference case: it was originally an imperative, step-by-step prose skill, tightened
+twice, and still only followed through ~20% of the time in a 10-trial test — the model would read the
+file, then reason itself out of acting on it. Rewriting it down to frontmatter plus a single command that
+runs `bootstrap.sh` (see `skills/asdlc-init/SKILL.md.prose.bak` for the retired version) took the same test
+to 10/10. If a skill in this toolkit has a compliance problem, suspect prose around a mechanical step
+before anything else.
+
 ## What's global vs. per-project
 
 | Stays in this toolkit (shared) | Copied fresh (per-project) |
