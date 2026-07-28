@@ -58,10 +58,17 @@ already exists; merge by hand instead.
 
 ## Step 4 — Hand off to router
 
-Tell the human the project is now wired and that `router` (now at `.agents/skills/router`) is the entry
-point for every task from here on. If `vision.md` was just created, mention that filling it in is the
-natural next step (Phase 1: Frame) — but don't block on it; `router` can still classify a Quick-track fix
-without a filled-in vision.
+Tell the human the project is now wired, as a short list of next steps, in this order:
 
-Do not invoke `router` automatically in the same turn. This step adds new symlinks and possibly a new
-`AGENTS.md` — let the human look at what changed before work starts on top of it.
+1. **Run `/reload` (or restart `pi`) before invoking `router`.** Skills are discovered once at session
+   startup, so the `.agents/skills/router` symlink this skill just created isn't visible to *this* running
+   session yet — calling `router` right now would fail to find it. `/reload` re-scans skills, extensions,
+   prompts, themes, and context files without losing the session.
+2. `router` (`.agents/skills/router`) is the entry point for every task in this project from here on.
+3. Note any `AGENTS.md` sections (Toolchain, Judgment Boundaries) still worth filling in.
+4. If `vision.md` was just created, mention that filling it in is the natural next step (Phase 1: Frame)
+   — but don't block on it; `router` can still classify a Quick-track fix without a filled-in vision.
+
+Do not invoke `router` automatically in the same turn, and don't tell the human to invoke it before they've
+reloaded — this step adds new symlinks and possibly a new `AGENTS.md`; let the human look at what changed
+and reload before work starts on top of it.
